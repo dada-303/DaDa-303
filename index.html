@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>rohan t-$</title>
+<script src="js/error-overlay.js"></script>
+<meta name="claude:search" content="Browser-Emulator „rohan t-$“, eine Drumcomputer- und Bassmaschine im Stil des Roland AIRA Compact T-8, im Querformat mit Disco-Look und drehender Spiegelkugel. Dunkles Gehäuse mit orangem Display, Drehreglern, Instrument-Pads und 16 farbigen Step-Tasten wie bei einer TR-Maschine. Acht Drum-Stimmen und ein TB-303-artiger Bass mit Cutoff, Resonanz, Accent und Slide, live per Web Audio erzeugt.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Monoton&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrap">
+<div class="unit">
+  <div class="top"><span class="model"><span class="rn">rohan</span><span class="ts">t-$</span><span class="ball"></span></span><span class="brand">BEAT MACHINE</span></div>
+  <div class="rot">Für das volle Layout das Gerät quer halten.</div>
+  <div class="cl">
+  <div class="mid">
+    <div class="lcd"><div class="bpm" id="bpmv">120</div><div class="lcdl"><span>BPM</span><span id="trk">BD</span></div></div>
+    <div id="kTempo"></div><div id="kMaster"></div>
+  </div>
+  <div class="panels">
+    <div class="panel"><div class="pt" id="ptd">INSTRUMENT BD</div><div class="kr" id="kd"></div></div>
+    <div class="panel"><div class="pt">BASS</div><div class="kr" id="kb"></div></div>
+  </div>
+  </div>
+  <div class="cr">
+  <div class="panel" style="margin-bottom:14px"><div class="pt" id="pte">ECHO 3/16</div><div class="kr" id="ke"></div></div>
+  <div class="insts" id="insts"></div>
+  <div class="bedit" id="bedit">
+    <div class="pt">BASS NOTE</div>
+    <div class="keys" id="keys"></div>
+    <div class="bo"><button class="tbtn" id="om">OCT −</button><b id="ov">OCT 2</b><button class="tbtn" id="op">OCT +</button><button class="tbtn" id="acc">ACCENT</button><button class="tbtn" id="sld">SLIDE</button></div>
+  </div>
+  </div>
+  <div class="steps" id="steps"></div>
+  <div class="tr">
+    <button class="tbtn" id="play"><span class="pl"></span><span id="pt">START</span></button>
+    <button class="tbtn" id="rec"><span class="pl"></span><span id="rt">REC</span></button>
+    <button class="tbtn" id="rnd">RANDOM</button>
+    <button class="tbtn" id="clr">CLEAR</button>
+    <button class="tbtn" id="memb">MEM</button>
+  </div>
+  <div class="cb" id="cb">
+  <button class="tbtn" id="cbx">CLOSE</button>
+  <div class="panel"><div class="pt">PATTERN MEMORY</div>
+    <div class="bo"><button class="tbtn act" id="mLoad">LOAD</button><button class="tbtn" id="mSave">SAVE</button><button class="tbtn" id="mDel">ERASE</button></div>
+    <div class="slots" id="slots"></div><div class="msg" id="msg"></div></div>
+  <div class="panel"><div class="pt">RECORDINGS</div><div id="takes"><div class="msg">Noch keine Aufnahme.</div></div></div>
+  </div>
+</div>
+<p class="hint">Instrument antippen: anhören und bearbeiten. Steps antippen: setzen oder löschen. Regler nach oben oder unten ziehen.</p>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
