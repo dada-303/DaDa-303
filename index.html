@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Monoton&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/style.css?v=4">
+<link rel="stylesheet" href="css/style.css?v=11">
 </head>
 <body>
 <div class="wrap">
@@ -31,14 +31,24 @@
   <div class="panel" style="margin-bottom:14px"><div class="pt" id="pte">ECHO 3/16</div><div class="kr" id="ke"></div></div>
   <div class="panel tl" id="tlpanel" style="margin-bottom:14px">
     <div class="pt">AUFNAHME-TIMELINE <span class="tlst" id="tlst">LEER</span></div>
-    <div class="tlview" id="tlview">
-      <canvas id="tlwave" width="320" height="54"></canvas>
-      <div class="tlhead" id="tlhead"></div>
+    <div class="tlscroll" id="tlscroll">
+      <div class="tlview" id="tlview">
+        <canvas id="tlwave" width="320" height="54"></canvas>
+        <div class="tlsel" id="tlsel"></div>
+        <div class="tlhandle" id="tlh1"></div>
+        <div class="tlhandle" id="tlh2"></div>
+        <div class="tlhead" id="tlhead"></div>
+      </div>
     </div>
     <div class="tlbar">
       <button class="tbtn sm" id="tlplay" disabled><span class="pl"></span><span id="tlpt">PLAY</span></button>
       <button class="tbtn sm" id="tlrec"><span class="pl"></span><span id="tlrt">REC</span></button>
+      <button class="tbtn sm" id="tlsmode" disabled>SELECT</button>
+      <button class="tbtn sm" id="tlzout" disabled>ZOOM −</button>
+      <button class="tbtn sm" id="tlzin" disabled>ZOOM +</button>
       <button class="tbtn sm" id="tlclear" disabled>CLEAR</button>
+      <button class="tbtn sm" id="tldel" disabled>DELETE</button>
+      <span class="tltime" id="tlseltime">–</span>
       <span class="tltime" id="tltime">0:00 / 0:00</span>
     </div>
   </div>
@@ -94,6 +104,6 @@
 <p class="hint">Instrument antippen: anhören und bearbeiten. Steps antippen: setzen oder löschen. Regler nach oben oder unten ziehen.</p>
 </div>
 
-<script src="js/app.js?v=4"></script>
+<script src="js/app.js?v=7"></script>
 </body>
 </html>
