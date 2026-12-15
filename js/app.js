@@ -520,5 +520,10 @@ function buildSlots() {
 $('memb').addEventListener('click', function () { $('cb').classList.toggle('open'); });
 $('cbx').addEventListener('click', function () { $('cb').classList.remove('open'); });
 
+function closeInfo() { $('info').classList.remove('open'); $('infoBtn').setAttribute('aria-expanded', 'false'); }
+$('infoBtn').addEventListener('click', function () { $('info').classList.add('open'); $('infoBtn').setAttribute('aria-expanded', 'true'); });
+$('infox').addEventListener('click', closeInfo);
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeInfo(); });
+
 buildDrumKnobs(); buildBassKnobs(); buildEchoKnobs(); buildInsts(); buildKeys(); buildSteps(); buildSlots();
 })();

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>rohan t-$</title>
 <script src="js/error-overlay.js"></script>
-<meta name="claude:search" content="Browser-Emulator „rohan t-$“, eine Drumcomputer- und Bassmaschine im Stil des Roland AIRA Compact T-8, im Querformat mit Disco-Look und drehender Spiegelkugel. Dunkles Gehäuse mit orangem Display, Drehreglern, Instrument-Pads und 16 farbigen Step-Tasten wie bei einer TR-Maschine. Acht Drum-Stimmen und ein TB-303-artiger Bass mit Cutoff, Resonanz, Accent und Slide, live per Web Audio erzeugt.">
+<meta name="claude:search" content="Browser-Emulator „rohan t-$“, eine Drumcomputer- und Bassmaschine im Stil des farsi ARIA Compact DADA-8, im Querformat mit Disco-Look und drehender Spiegelkugel. Dunkles Gehäuse mit orangem Display, Drehreglern, Instrument-Pads und 16 farbigen Step-Tasten wie bei einer DADA-Maschine. Acht Drum-Stimmen und ein DADA-303-artiger Bass mit Cutoff, Resonanz, Accent und Slide, live per Web Audio erzeugt.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Monoton&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -13,7 +13,9 @@
 <body>
 <div class="wrap">
 <div class="unit">
-  <div class="top"><span class="model"><span class="rn">rohan</span><span class="ts">t-$</span><span class="ball"></span></span><span class="brand">BEAT MACHINE</span></div>
+  <div class="top"><span class="model"><span class="rn">rohan</span><span class="ts">t-$</span><span class="ball"></span></span>
+    <div class="topr"><span class="brand">BEAT MACHINE</span><button class="ibtn" id="infoBtn" aria-label="Wie funktioniert das?" aria-haspopup="dialog" aria-expanded="false">i</button></div>
+  </div>
   <div class="rot">Für das volle Layout das Gerät quer halten.</div>
   <div class="cl">
   <div class="mid">
@@ -58,6 +60,29 @@
     <div class="bo"><button class="tbtn act" id="mLoad">LOAD</button><button class="tbtn" id="mSave">SAVE</button><button class="tbtn" id="mDel">ERASE</button></div>
     <div class="slots" id="slots"></div><div class="msg" id="msg"></div></div>
   <div class="panel"><div class="pt">RECORDINGS</div><div id="takes"><div class="msg">Noch keine Aufnahme.</div></div></div>
+  </div>
+  <div class="info" id="info" role="dialog" aria-modal="true" aria-label="Erklärung">
+    <button class="tbtn" id="infox">SCHLIESSEN</button>
+    <div class="panel">
+      <div class="pt">INSTRUMENTE</div>
+      <p>Die 9 Pads (8 Drum-Stimmen + BASS) antippen, um ein Instrument auszuwählen. Antippen spielt es sofort an und das Regler-Panel rechts zeigt seine Klangparameter.</p>
+    </div>
+    <div class="panel">
+      <div class="pt">16 STEPS</div>
+      <p>Jeder Step-Taster antippen, um den Schlag für das aktuell gewählte Instrument ein- oder auszuschalten. Bei BASS wird stattdessen die Note der kleinen Tastatur darunter gesetzt oder entfernt.</p>
+    </div>
+    <div class="panel">
+      <div class="pt">BASS-NOTE</div>
+      <p>Tastatur antippen, um die Tonhöhe zu wählen. OCT −/+ verschiebt die Oktave, ACCENT und SLIDE schalten Betonung bzw. Gleiten für die nächste gesetzte Note um.</p>
+    </div>
+    <div class="panel">
+      <div class="pt">REGLER</div>
+      <p>Auf dem Handy: Finger auf den Regler legen und nach oben/unten ziehen. Mit der Maus: gedrückt halten und in einem Kreis um den Regler herum bewegen, wie bei einem echten Drehknopf. Der Wert lässt sich auch direkt im Zahlenfeld darunter eintippen.</p>
+    </div>
+    <div class="panel">
+      <div class="pt">TRANSPORT</div>
+      <p>START/STOP spielt das Pattern ab. REC nimmt die Ausgabe auf (mit Download-Button danach). RANDOM erzeugt ein zufälliges Pattern, das GENRE-Menü lädt eine Vorlage für einen bestimmten Musikstil. CLEAR löscht alles. MEM öffnet Speicherplätze und Aufnahmen.</p>
+    </div>
   </div>
 </div>
 <p class="hint">Instrument antippen: anhören und bearbeiten. Steps antippen: setzen oder löschen. Regler nach oben oder unten ziehen.</p>
