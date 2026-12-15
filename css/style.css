@@ -22,6 +22,11 @@ body{margin:0;background:var(--page);font:12px "Helvetica Neue",Arial,sans-serif
 .ibox li b{color:#fff}
 .ibox .ins{font-size:11px;color:#a9a8a2;border-top:1px solid #3b3c41;padding-top:10px;margin-bottom:12px}
 @media (pointer:fine){.ibox .ins{display:none}}
+.exbar{height:10px;border-radius:6px;background:#0a0605;border:1px solid #111;overflow:hidden;margin:4px 0 8px;box-shadow:inset 0 2px 6px #000}
+.exfill{height:100%;width:0%;background:linear-gradient(90deg,#ff8a1f,#ffd21f);box-shadow:0 0 8px rgba(255,138,31,.6)}
+.ibox .bo{margin-top:6px}
+.ibox .bo .tbtn{flex:1}
+.extime{font:700 12px Orbitron,"Courier New",monospace;color:#ff8a1f;text-align:center}
 .ibox .go{width:100%;padding:12px;font-size:12px}
 @media (orientation:landscape) and (max-height:500px){.ibox ol{grid-template-columns:1fr 1fr;gap:8px 16px}.ibox li{font-size:12px}}
 .brand{font-weight:700;letter-spacing:.14em;font-size:10px;color:#a9a8a2}

@@ -75,7 +75,7 @@ var kM = knob($('kMaster'), 'MASTER', 0, 1, .8, function (v) {
 var ac, mg, dm, bm, eg, ef, ed, el, mr, tlAnalyser, chunks = [], takes = [];
 var recording = false, recPaused = false, stopIntent = null, segStartedAt = 0;
 var tlBuffer = null, tlZoom = 1;
-var tlPlaying = false, tlAudioSrc = null, tlPlayOffset = 0, tlPlayStartedAt = 0, tlPlayCap = null, tlRAF = null, tlLiveRAF = null;
+var tlPlaying = false, tlAudioSrc = null, tlPlayOffset = 0, tlPlayStartedAt = 0, tlPlayCap = null, tlRAF = null, tlLiveRAF = null, exRAF = null;
 var selectMode = false, selStart = null, selEnd = null;
 var tlCtx = $('tlwave').getContext('2d');
 var DP_META = {
@@ -596,18 +596,31 @@ function finalizeRecording() {
   else exportAndPush();
 }
 
+function openExportModal() { $('exportModal').classList.add('open'); }
+function closeExportModal() { $('exportModal').classList.remove('open'); cancelAnimationFrame(exRAF); }
+
 function exportAndPush() {
   recording = false; recPaused = false;
   if (!tlBuffer) { resetTimeline(); return; }
   $('tlst').textContent = 'RENDERT…';
   $('tlrec').disabled = true; $('tlplay').disabled = true; $('tlclear').disabled = true; $('tlsmode').disabled = true;
   $('tlzin').disabled = true; $('tlzout').disabled = true;
+  var exDur = tlBuffer.duration, exT0 = ac.currentTime;
+  openExportModal();
+  (function exTick() {
+    var el = Math.min(exDur, Math.max(0, ac.currentTime - exT0));
+    $('exfill').style.width = (exDur ? (el / exDur * 100) : 100) + '%';
+    $('extime').textContent = fmtTime(el) + ' / ' + fmtTime(exDur);
+    if (el < exDur) exRAF = requestAnimationFrame(exTick);
+  })();
   exportBufferToBlob(tlBuffer).then(function (blob) {
+    closeExportModal();
     var ext = (blob.type.split('/')[1] || 'webm').split(';')[0];
     takes.unshift({ url: URL.createObjectURL(blob), name: 'TAKE ' + (takes.length + 1) + ' · ' + bpm + ' BPM', file: 'rohan-t-dollar-take-' + (takes.length + 1) + '.' + ext });
     renderTakes();
     resetTimeline();
   }).catch(function () {
+    closeExportModal();
     $('msg').textContent = 'Export fehlgeschlagen.';
     resetTimeline();
   });
@@ -647,17 +660,25 @@ function resetTimeline() {
   resizeTlCanvas(); clearTlCanvas(); updateTlHead(); updateTlTime(); renderSelection(); syncRecUI();
 }
 
+function openSelectWarn() { $('selectWarnModal').classList.add('open'); }
+function closeSelectWarn() { $('selectWarnModal').classList.remove('open'); }
+$('swStay').addEventListener('click', closeSelectWarn);
+$('swExit').addEventListener('click', function () {
+  selectMode = false; $('tlsmode').classList.remove('act'); renderSelection();
+  closeSelectWarn();
+});
+
 $('rec').addEventListener('click', function () {
   ensureAudio();
   if (!mr) { $('msg').textContent = 'MediaRecorder wird von diesem Browser nicht unterstützt.'; return; }
-  if (selectMode) { $('msg').textContent = 'Bitte zuerst SELECT verlassen.'; return; }
+  if (selectMode) { openSelectWarn(); return; }
   if (!recording && !recPaused) startRecording(); else finalizeRecording();
 });
 
 $('tlrec').addEventListener('click', function () {
   ensureAudio();
   if (!mr) { $('msg').textContent = 'MediaRecorder wird von diesem Browser nicht unterstützt.'; return; }
-  if (selectMode) { $('msg').textContent = 'Bitte zuerst SELECT verlassen.'; return; }
+  if (selectMode) { openSelectWarn(); return; }
   if (!recording && !recPaused) startRecording();
   else if (recording && !recPaused) pauseRecording();
   else resumeRecording();

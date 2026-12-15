@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Monoton&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/style.css?v=17">
+<link rel="stylesheet" href="css/style.css?v=19">
 </head>
 <body>
 <div class="wrap">
@@ -101,10 +101,28 @@
       <button class="tbtn act go" id="infox">LOS GEHT'S</button>
     </div>
   </div>
+  <div class="info" id="exportModal" role="dialog" aria-modal="true" aria-labelledby="exlt">
+    <div class="ibox">
+      <h2 id="exlt">Export läuft…</h2>
+      <p>Die Aufnahme wird gerade einmal in Echtzeit abgespielt und dabei neu mitgeschnitten, damit die fertige Datei entsteht – das dauert deshalb so lange wie die Aufnahme selbst. Bitte kurz warten.</p>
+      <div class="exbar"><div class="exfill" id="exfill"></div></div>
+      <div class="extime" id="extime">0:00 / 0:00</div>
+    </div>
+  </div>
+  <div class="info" id="selectWarnModal" role="dialog" aria-modal="true" aria-labelledby="swlt">
+    <div class="ibox">
+      <h2 id="swlt">SELECT ist noch aktiv</h2>
+      <p>Zum Fortfahren mit REC muss der SELECT-Modus zuerst verlassen werden.</p>
+      <div class="bo">
+        <button class="tbtn" id="swStay">ABBRECHEN</button>
+        <button class="tbtn act" id="swExit">SELECT VERLASSEN</button>
+      </div>
+    </div>
+  </div>
 </div>
 <p class="hint">Instrument antippen: anhören und bearbeiten. Steps antippen: setzen oder löschen. Regler nach oben oder unten ziehen.</p>
 </div>
 
-<script src="js/app.js?v=9"></script>
+<script src="js/app.js?v=11"></script>
 </body>
 </html>
