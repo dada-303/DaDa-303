@@ -136,7 +136,7 @@ body{margin:0;background:var(--page);font:12px "Helvetica Neue",Arial,sans-serif
 }
 @media (prefers-reduced-motion:reduce){.ball,.unit.pl,#play.on,#rec.on,.model span{animation:none!important}}
 #memb,#cbx{display:none}
-@media (orientation:landscape) and (min-width:560px){
+@media (orientation:landscape) and (min-width:560px) and (hover:none) and (pointer:coarse){
 .wrap{max-width:1180px;padding:6px 8px}
 .unit{display:grid;grid-template-columns:minmax(0,3.2fr) minmax(0,4.6fr) minmax(0,2.4fr);grid-template-areas:"top tr tr" "mid panels echo" "insts insts insts" "bedit bedit bedit" "steps steps steps";gap:6px 12px;padding:8px 12px 10px;border-radius:12px}
 .cl,.cr{display:contents}
@@ -168,7 +168,7 @@ body{margin:0;background:var(--page);font:12px "Helvetica Neue",Arial,sans-serif
 .cb.open #cbx{display:block;grid-column:1/-1;justify-self:end}
 .cb .panel{margin-top:0}
 }
-@media (orientation:landscape) and (min-width:560px){
+@media (orientation:landscape) and (min-width:560px) and (hover:none) and (pointer:coarse){
 html,body{height:100%;overflow:hidden}
 .wrap{max-width:none;padding:6px 8px;height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
 .unit{height:100%;overflow:auto;grid-template-rows:auto auto minmax(44px,.7fr) auto minmax(40px,1fr);gap:clamp(4px,1.8vh,12px) 12px;padding:clamp(6px,2vh,14px) 14px}
