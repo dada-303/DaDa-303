@@ -520,10 +520,17 @@ function buildSlots() {
 $('memb').addEventListener('click', function () { $('cb').classList.toggle('open'); });
 $('cbx').addEventListener('click', function () { $('cb').classList.remove('open'); });
 
-function closeInfo() { $('info').classList.remove('open'); $('infoBtn').setAttribute('aria-expanded', 'false'); }
-$('infoBtn').addEventListener('click', function () { $('info').classList.add('open'); $('infoBtn').setAttribute('aria-expanded', 'true'); });
+function openInfo() { $('info').classList.add('open'); $('infoBtn').setAttribute('aria-expanded', 'true'); }
+function closeInfo() {
+  $('info').classList.remove('open'); $('infoBtn').setAttribute('aria-expanded', 'false');
+  try { localStorage.setItem('t8help', '1'); } catch (_) {}
+}
+$('infoBtn').addEventListener('click', openInfo);
 $('infox').addEventListener('click', closeInfo);
-document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeInfo(); });
+$('info').addEventListener('click', function (e) { if (e.target === $('info')) closeInfo(); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('info').classList.contains('open')) closeInfo(); });
+var seenHelp; try { seenHelp = localStorage.getItem('t8help'); } catch (_) { seenHelp = '1'; }
+if (!seenHelp) openInfo();
 
 buildDrumKnobs(); buildBassKnobs(); buildEchoKnobs(); buildInsts(); buildKeys(); buildSteps(); buildSlots();
 })();

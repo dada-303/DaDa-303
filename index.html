@@ -8,13 +8,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Monoton&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/style.css?v=2">
+<link rel="stylesheet" href="css/style.css?v=3">
 </head>
 <body>
 <div class="wrap">
 <div class="unit">
   <div class="top"><span class="model"><span class="rn">DADA</span><span class="ts">t-$</span><span class="ball"></span></span>
-    <div class="topr"><span class="brand">BEAT MACHINE</span><button class="ibtn" id="infoBtn" aria-label="Wie funktioniert das?" aria-haspopup="dialog" aria-expanded="false">i</button></div>
+    <div class="topr"><span class="brand">BEAT MACHINE</span><button class="tbtn sm" id="infoBtn" aria-label="Kurzanleitung" aria-haspopup="dialog" aria-expanded="false">?</button></div>
   </div>
   <div class="rot">Für das volle Layout das Gerät quer halten.</div>
   <div class="cl">
@@ -61,33 +61,26 @@
     <div class="slots" id="slots"></div><div class="msg" id="msg"></div></div>
   <div class="panel"><div class="pt">RECORDINGS</div><div id="takes"><div class="msg">Noch keine Aufnahme.</div></div></div>
   </div>
-  <div class="info" id="info" role="dialog" aria-modal="true" aria-label="Erklärung">
-    <button class="tbtn" id="infox">SCHLIESSEN</button>
-    <div class="panel">
-      <div class="pt">INSTRUMENTE</div>
-      <p>Die 9 Pads (8 Drum-Stimmen + BASS) antippen, um ein Instrument auszuwählen. Antippen spielt es sofort an und das Regler-Panel rechts zeigt seine Klangparameter.</p>
-    </div>
-    <div class="panel">
-      <div class="pt">16 STEPS</div>
-      <p>Jeder Step-Taster antippen, um den Schlag für das aktuell gewählte Instrument ein- oder auszuschalten. Bei BASS wird stattdessen die Note der kleinen Tastatur darunter gesetzt oder entfernt.</p>
-    </div>
-    <div class="panel">
-      <div class="pt">BASS-NOTE</div>
-      <p>Tastatur antippen, um die Tonhöhe zu wählen. OCT −/+ verschiebt die Oktave, ACCENT und SLIDE schalten Betonung bzw. Gleiten für die nächste gesetzte Note um.</p>
-    </div>
-    <div class="panel">
-      <div class="pt">REGLER</div>
-      <p>Auf dem Handy: Finger auf den Regler legen und nach oben/unten ziehen. Mit der Maus: gedrückt halten und in einem Kreis um den Regler herum bewegen, wie bei einem echten Drehknopf. Der Wert lässt sich auch direkt im Zahlenfeld darunter eintippen.</p>
-    </div>
-    <div class="panel">
-      <div class="pt">TRANSPORT</div>
-      <p>START/STOP spielt das Pattern ab. REC nimmt die Ausgabe auf (mit Download-Button danach). RANDOM erzeugt ein zufälliges Pattern, das GENRE-Menü lädt eine Vorlage für einen bestimmten Musikstil. CLEAR löscht alles. MEM öffnet Speicherplätze und Aufnahmen.</p>
+  <div class="info" id="info" role="dialog" aria-modal="true" aria-labelledby="hlt">
+    <div class="ibox">
+      <h2 id="hlt">So geht's</h2>
+      <p>Kurzanleitung für die DADA-Maschine.</p>
+      <ol>
+        <li><span><b>START</b> drücken (oder Leertaste). Der Beat läuft in Schleife.</span></li>
+        <li><span>Ein <b>Instrument</b> antippen (BD, SD, CH …) – du hörst es sofort, das Regler-Panel zeigt seine Klangparameter.</span></li>
+        <li><span>Die <b>16 Steps</b> antippen, um Schläge für das gewählte Instrument zu setzen oder zu löschen.</span></li>
+        <li><span><b>BASS</b> wählen, eine Note auf der Tastatur tippen, optional OCT/ACCENT/SLIDE – dann Steps tippen.</span></li>
+        <li><span><b>Regler</b>: am Handy nach oben/unten ziehen, mit der Maus im Kreis drehen, oder den Wert direkt im Zahlenfeld darunter eintippen.</span></li>
+        <li><span><b>REC</b> nimmt deinen Beat auf (Download danach), <b>GENRE</b> lädt eine Stil-Vorlage, <b>MEM</b> speichert bis zu 8 Patterns.</span></li>
+      </ol>
+      <div class="ins">Tipp: Gerät quer halten für das volle Layout.</div>
+      <button class="tbtn act go" id="infox">LOS GEHT'S</button>
     </div>
   </div>
 </div>
 <p class="hint">Instrument antippen: anhören und bearbeiten. Steps antippen: setzen oder löschen. Regler nach oben oder unten ziehen.</p>
 </div>
 
-<script src="js/app.js?v=2"></script>
+<script src="js/app.js?v=3"></script>
 </body>
 </html>

@@ -8,11 +8,21 @@ body{margin:0;background:var(--page);font:12px "Helvetica Neue",Arial,sans-serif
 .unit{background:linear-gradient(#303136,#232427);border:1px solid #4b4c52;border-radius:14px;padding:14px 12px 16px;box-shadow:0 12px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)}
 .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
 .topr{display:flex;align-items:center;gap:8px}
-.ibtn{width:18px;height:18px;flex:none;border-radius:50%;border:1px solid #5a5b61;background:#17181a;color:#d4d3cc;font:italic 700 11px Georgia,"Times New Roman",serif;display:flex;align-items:center;justify-content:center;cursor:pointer;line-height:1;padding:0}
+.tbtn.sm{padding:6px 10px;min-width:0;font-size:9px}
+#infoBtn{width:30px;height:30px;padding:0;font-size:13px}
 .info{display:none}
-.info.open{display:flex;flex-direction:column;gap:10px;position:fixed;inset:6%;z-index:30;background:#1d1e21;border:2px solid #ff8a1f;border-radius:14px;padding:16px;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.6)}
-.info #infox{align-self:flex-end}
-.info p{margin:0;color:#d4d3cc;font-size:11px;line-height:1.5}
+.info.open{display:flex;align-items:center;justify-content:center;position:fixed;inset:0;z-index:50;padding:max(12px,env(safe-area-inset-top,0px)) 12px max(12px,env(safe-area-inset-bottom,0px));background:rgba(8,8,10,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.ibox{width:100%;max-width:560px;max-height:100%;overflow:auto;background:radial-gradient(circle at 0 0,rgba(255,45,149,.18),transparent 45%),radial-gradient(circle at 100% 0,rgba(56,225,255,.16),transparent 45%),#1d1e21;border:2px solid #ff2d95;border-radius:16px;padding:16px 18px;box-shadow:0 0 30px rgba(255,45,149,.35);user-select:text;-webkit-user-select:text}
+.ibox h2{margin:0 0 4px;font:400 22px/1.1 Monoton,'Arial Black',sans-serif;letter-spacing:.04em;color:#ffd21f}
+.ibox p{margin:0 0 10px;color:#a9a8a2;font-size:12px}
+.ibox ol{margin:0 0 14px;padding:0;list-style:none;display:grid;gap:8px;counter-reset:h}
+.ibox li{counter-increment:h;display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:start;font-size:13px;line-height:1.4;color:#e8e7e2}
+.ibox li:before{content:counter(h);width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 11px "Helvetica Neue",Arial,sans-serif;color:#1b1030;background:var(--hc,#ff2d95)}
+.ibox li:nth-child(2){--hc:#ff7a1a}.ibox li:nth-child(3){--hc:#ffd21f}.ibox li:nth-child(4){--hc:#9cff3a}.ibox li:nth-child(5){--hc:#38e1ff}.ibox li:nth-child(6){--hc:#8a5bff}
+.ibox li b{color:#fff}
+.ibox .ins{font-size:11px;color:#a9a8a2;border-top:1px solid #3b3c41;padding-top:10px;margin-bottom:12px}
+.ibox .go{width:100%;padding:12px;font-size:12px}
+@media (orientation:landscape) and (max-height:500px){.ibox ol{grid-template-columns:1fr 1fr;gap:8px 16px}.ibox li{font-size:12px}}
 .brand{font-weight:700;letter-spacing:.14em;font-size:10px;color:#a9a8a2}
 .model{font-weight:800;font-size:20px}
 .model small{font-size:10px;font-weight:600;letter-spacing:.14em;color:#a9a8a2;margin-left:6px}
