@@ -67,7 +67,11 @@ var kM = knob($('kMaster'), 'MASTER', 0, 1, .8, function (v) {
   if (mg) mg.gain.setTargetAtTime(mv, ac ? ac.currentTime : 0, .015);
 });
 
-var ac, mg, dm, bm, eg, ef, ed, el, mr, chunks = [], takes = [];
+var ac, mg, dm, bm, eg, ef, ed, el, mr, tlAnalyser, chunks = [], takes = [];
+var recording = false, recPaused = false, discardNext = false, tlFlushPending = false;
+var tlBuffer = null, tlElapsed = 0, tlSegStart = 0;
+var tlPlaying = false, tlAudioSrc = null, tlPlayOffset = 0, tlPlayStartedAt = 0, tlRAF = null, tlLiveRAF = null;
+var tlCtx = $('tlwave').getContext('2d');
 var DP_META = {
   BD: [['LVL', 'lvl', 0, 1], ['TUNE', 'tune', 0, 1]],
   SD: [['LVL', 'lvl', 0, 1], ['TUNE', 'tune', 0, 1]],
@@ -97,20 +101,26 @@ function ensureAudio() {
   dm.connect(ef); bm.connect(ef);
   ef.connect(ed); ed.connect(el); el.connect(ef); el.connect(eg); eg.connect(comp);
   comp.connect(mg); mg.connect(ac.destination);
+  tlAnalyser = ac.createAnalyser(); tlAnalyser.fftSize = 512; mg.connect(tlAnalyser);
 
   if (window.MediaRecorder) {
     var dest = ac.createMediaStreamDestination();
     mg.connect(dest);
     try { mr = new MediaRecorder(dest.stream); } catch (_) { mr = null; }
     if (mr) {
-      mr.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+      mr.ondataavailable = function (e) {
+        if (e.data && e.data.size) chunks.push(e.data);
+        if (tlFlushPending) { tlFlushPending = false; decodeForTimeline(); }
+      };
       mr.onstop = function () {
         var mime = mr.mimeType || 'audio/webm';
         var blob = new Blob(chunks, { type: mime });
         chunks = [];
+        if (discardNext) { discardNext = false; resetTimeline(); return; }
         var ext = (mime.split('/')[1] || 'webm').split(';')[0];
         takes.unshift({ url: URL.createObjectURL(blob), name: 'TAKE ' + (takes.length + 1) + ' · ' + bpm + ' BPM', file: 'rohan-t-dollar-take-' + (takes.length + 1) + '.' + ext });
         renderTakes();
+        resetTimeline();
       };
     }
   }
@@ -341,18 +351,215 @@ $('play').addEventListener('click', function () {
   else { clearTimeout(timer); setPlayHead(-1); }
 });
 
-var recording = false;
+function fmtTime(s) {
+  s = Math.max(0, s || 0);
+  var m = Math.floor(s / 60), r = Math.floor(s % 60);
+  return m + ':' + (r < 10 ? '0' : '') + r;
+}
+
+function resizeTlCanvas() {
+  var c = $('tlwave'), w = c.clientWidth || 300, h = c.clientHeight || 54;
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; if (tlBuffer) drawWave(tlBuffer); else clearTlCanvas(); }
+}
+window.addEventListener('resize', resizeTlCanvas);
+
+function clearTlCanvas() {
+  var c = $('tlwave');
+  tlCtx.fillStyle = '#0a0605'; tlCtx.fillRect(0, 0, c.width, c.height);
+}
+
+function drawWave(buffer) {
+  var c = $('tlwave'), w = c.width, h = c.height, mid = h / 2;
+  var data = buffer.getChannelData(0);
+  var step = Math.max(1, Math.floor(data.length / w));
+  tlCtx.fillStyle = '#0a0605'; tlCtx.fillRect(0, 0, w, h);
+  tlCtx.strokeStyle = '#ff8a1f'; tlCtx.lineWidth = 1;
+  tlCtx.beginPath();
+  for (var x = 0; x < w; x++) {
+    var idx = x * step, min = 1, max = -1;
+    for (var j = 0; j < step && idx + j < data.length; j++) {
+      var v = data[idx + j]; if (v < min) min = v; if (v > max) max = v;
+    }
+    tlCtx.moveTo(x, mid + min * mid * .9);
+    tlCtx.lineTo(x, mid + max * mid * .9);
+  }
+  tlCtx.stroke();
+}
+
+function startLiveViz() {
+  cancelAnimationFrame(tlLiveRAF);
+  if (!tlAnalyser) return;
+  var buf = new Uint8Array(tlAnalyser.fftSize);
+  (function loop() {
+    if (!recording || recPaused) return;
+    resizeTlCanvas();
+    var c = $('tlwave'), w = c.width, h = c.height, mid = h / 2;
+    tlAnalyser.getByteTimeDomainData(buf);
+    tlCtx.fillStyle = '#1a0a08'; tlCtx.fillRect(0, 0, w, h);
+    tlCtx.strokeStyle = '#ff3a2a'; tlCtx.lineWidth = 1.2;
+    tlCtx.beginPath();
+    for (var x = 0; x < w; x++) {
+      var i = Math.floor(x / w * buf.length);
+      var v = (buf[i] - 128) / 128;
+      var y = mid + v * mid * .9;
+      if (x === 0) tlCtx.moveTo(x, y); else tlCtx.lineTo(x, y);
+    }
+    tlCtx.stroke();
+    updateTlTime();
+    tlLiveRAF = requestAnimationFrame(loop);
+  })();
+}
+
+function decodeForTimeline() {
+  if (!chunks.length || !ac) return;
+  var mime = mr.mimeType || 'audio/webm';
+  new Blob(chunks, { type: mime }).arrayBuffer().then(function (buf) {
+    return ac.decodeAudioData(buf);
+  }).then(function (buffer) {
+    tlBuffer = buffer; tlPlayOffset = 0;
+    drawWave(buffer); updateTlHead(); updateTlTime(); syncRecUI();
+  }).catch(function () {
+    tlBuffer = null; clearTlCanvas(); updateTlTime(); syncRecUI();
+    $('msg').textContent = 'Vorschau für diese Aufnahme nicht möglich – weiter geht trotzdem.';
+  });
+}
+
+function tlPlayPos() {
+  if (!tlPlaying || !ac) return tlPlayOffset;
+  return Math.min(tlBuffer.duration, tlPlayOffset + (ac.currentTime - tlPlayStartedAt));
+}
+
+function updateTlHead() {
+  var head = $('tlhead');
+  if (!tlBuffer || !tlBuffer.duration) { head.style.display = 'none'; return; }
+  head.style.display = 'block';
+  head.style.left = (tlPlayPos() / tlBuffer.duration) * $('tlwave').clientWidth + 'px';
+}
+
+function updateTlTime() {
+  var elapsed = tlElapsed + ((recording && !recPaused && ac) ? (ac.currentTime - tlSegStart) : 0);
+  var total = tlBuffer ? tlBuffer.duration : elapsed;
+  var cur = (recording || recPaused) ? elapsed : tlPlayPos();
+  $('tltime').textContent = fmtTime(cur) + ' / ' + fmtTime(total);
+}
+
+function stopTlPlaybackInternal() {
+  if (tlAudioSrc) { try { tlAudioSrc.onended = null; tlAudioSrc.stop(); } catch (_) {} tlAudioSrc = null; }
+  cancelAnimationFrame(tlRAF);
+}
+
+function tickTlPlayhead() {
+  if (!tlPlaying) return;
+  updateTlHead(); updateTlTime();
+  if (tlPlayPos() >= tlBuffer.duration - .02) {
+    tlPlaying = false; tlPlayOffset = 0; $('tlpt').textContent = 'PLAY';
+    updateTlHead(); updateTlTime(); return;
+  }
+  tlRAF = requestAnimationFrame(tickTlPlayhead);
+}
+
+function playTimeline(fromSec) {
+  if (!tlBuffer || !ac) return;
+  stopTlPlaybackInternal();
+  tlAudioSrc = ac.createBufferSource(); tlAudioSrc.buffer = tlBuffer; tlAudioSrc.connect(ac.destination);
+  tlPlayOffset = Math.max(0, Math.min(tlBuffer.duration, fromSec || 0));
+  tlPlayStartedAt = ac.currentTime;
+  tlAudioSrc.start(0, tlPlayOffset);
+  tlPlaying = true; $('tlpt').textContent = 'STOP';
+  tickTlPlayhead();
+}
+
+function pauseTimeline() {
+  if (!tlPlaying) return;
+  tlPlayOffset = tlPlayPos();
+  stopTlPlaybackInternal();
+  tlPlaying = false; $('tlpt').textContent = 'PLAY';
+  updateTlHead(); updateTlTime();
+}
+
+function syncRecUI() {
+  var active = recording && !recPaused;
+  $('rec').classList.toggle('on', recording || recPaused);
+  $('rt').textContent = (recording || recPaused) ? 'REC●' : 'REC';
+  $('tlrec').classList.toggle('on', active);
+  $('tlrt').textContent = active ? 'PAUSE' : (recPaused ? 'WEITER' : 'REC');
+  $('tlplay').disabled = active || !tlBuffer;
+  $('tlclear').disabled = !(recording || recPaused);
+  $('tlst').textContent = active ? 'AUFNAHME' : recPaused ? 'PAUSIERT' : 'LEER';
+}
+
+function startRecording() {
+  chunks = []; tlBuffer = null; tlElapsed = 0; tlSegStart = ac.currentTime; recPaused = false; recording = true;
+  mr.start();
+  if (!playing) $('play').click();
+  clearTlCanvas(); syncRecUI(); startLiveViz();
+}
+
+function pauseRecording() {
+  if (!mr || mr.state !== 'recording') return;
+  tlElapsed += ac.currentTime - tlSegStart;
+  cancelAnimationFrame(tlLiveRAF);
+  tlFlushPending = true;
+  try { mr.requestData(); mr.pause(); } catch (_) {}
+  recPaused = true;
+  syncRecUI();
+}
+
+function resumeRecording() {
+  if (!mr || mr.state !== 'paused') return;
+  if (tlPlaying) pauseTimeline();
+  try { mr.resume(); } catch (_) {}
+  tlSegStart = ac.currentTime; recPaused = false;
+  syncRecUI(); startLiveViz();
+}
+
+function finalizeRecording() {
+  if (recording && !recPaused) tlElapsed += ac.currentTime - tlSegStart;
+  cancelAnimationFrame(tlLiveRAF);
+  if (mr && mr.state !== 'inactive') mr.stop();
+  recording = false; recPaused = false;
+  syncRecUI();
+}
+
+function resetTimeline() {
+  recording = false; recPaused = false; tlBuffer = null; tlElapsed = 0; tlPlayOffset = 0; tlPlaying = false;
+  stopTlPlaybackInternal(); cancelAnimationFrame(tlLiveRAF);
+  $('tlpt').textContent = 'PLAY';
+  resizeTlCanvas(); clearTlCanvas(); updateTlHead(); updateTlTime(); syncRecUI();
+}
+
 $('rec').addEventListener('click', function () {
   ensureAudio();
   if (!mr) { $('msg').textContent = 'MediaRecorder wird von diesem Browser nicht unterstützt.'; return; }
-  if (!recording) {
-    chunks = []; mr.start(); recording = true;
-    $('rec').classList.add('on'); $('rt').textContent = 'REC●';
-    if (!playing) $('play').click();
-  } else {
-    mr.stop(); recording = false;
-    $('rec').classList.remove('on'); $('rt').textContent = 'REC';
-  }
+  if (!recording && !recPaused) startRecording(); else finalizeRecording();
+});
+
+$('tlrec').addEventListener('click', function () {
+  ensureAudio();
+  if (!mr) { $('msg').textContent = 'MediaRecorder wird von diesem Browser nicht unterstützt.'; return; }
+  if (!recording && !recPaused) startRecording();
+  else if (recording && !recPaused) pauseRecording();
+  else resumeRecording();
+});
+
+$('tlplay').addEventListener('click', function () {
+  if (!tlBuffer) return;
+  ensureAudio();
+  if (tlPlaying) pauseTimeline();
+  else playTimeline(tlPlayOffset >= tlBuffer.duration - .02 ? 0 : tlPlayOffset);
+});
+
+$('tlview').addEventListener('click', function (e) {
+  if (!tlBuffer) return;
+  var r = $('tlview').getBoundingClientRect();
+  var pos = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * tlBuffer.duration;
+  if (tlPlaying) playTimeline(pos); else { tlPlayOffset = pos; updateTlHead(); updateTlTime(); }
+});
+
+$('tlclear').addEventListener('click', function () {
+  if (!recording && !recPaused) return;
+  discardNext = true;
+  if (mr && mr.state !== 'inactive') mr.stop(); else resetTimeline();
 });
 
 function renderTakes() {
@@ -532,5 +739,5 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $(
 var seenHelp; try { seenHelp = localStorage.getItem('t8help'); } catch (_) { seenHelp = '1'; }
 if (!seenHelp) openInfo();
 
-buildDrumKnobs(); buildBassKnobs(); buildEchoKnobs(); buildInsts(); buildKeys(); buildSteps(); buildSlots();
+buildDrumKnobs(); buildBassKnobs(); buildEchoKnobs(); buildInsts(); buildKeys(); buildSteps(); buildSlots(); resetTimeline();
 })();
