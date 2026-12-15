@@ -58,6 +58,11 @@ function knob(host, label, min, max, val, cb, big) {
     if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { set(v + s, true); e.preventDefault(); }
     if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { set(v - s, true); e.preventDefault(); }
   });
+  d.addEventListener('wheel', function (e) {
+    var s = (max - min) / 50;
+    set(v - Math.sign(e.deltaY) * s, true);
+    e.preventDefault();
+  }, { passive: false });
   set(val, false);
   return { set: function (x) { set(x, false); } };
 }
@@ -888,6 +893,12 @@ function buildSlots() {
 
 $('memb').addEventListener('click', function () { $('cb').classList.toggle('open'); });
 $('cbx').addEventListener('click', function () { $('cb').classList.remove('open'); });
+
+var touchUI = false;
+try { touchUI = window.matchMedia('(pointer: coarse)').matches; } catch (_) {}
+$('tlhelp').textContent = touchUI
+  ? 'Tippe REC zum Aufnehmen, nochmal für PAUSE, WEITER zum Fortsetzen. PLAY hört die Aufnahme an. SELECT antippen, dann die blauen Griffe ziehen oder auf die Welle tippen, um einen Bereich zu markieren – mit ZOOM +/− und Wischen lässt er sich genauer treffen. DELETE schneidet die Auswahl heraus, CLEAR verwirft die ganze Aufnahme.'
+  : 'Klicke REC zum Aufnehmen, nochmal für PAUSE, WEITER zum Fortsetzen. PLAY hört die Aufnahme an. SELECT anklicken, dann die blauen Griffe mit der Maus ziehen oder in die Welle klicken, um einen Bereich zu markieren – mit ZOOM +/− und dem Mausrad lässt er sich genauer treffen. DELETE schneidet die Auswahl heraus, CLEAR verwirft die ganze Aufnahme.';
 
 function openInfo() { $('info').classList.add('open'); $('infoBtn').setAttribute('aria-expanded', 'true'); }
 function closeInfo() {
